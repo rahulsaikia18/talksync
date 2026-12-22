@@ -28,7 +28,12 @@ export default function PreMeetingLobby({
     const startPreview = async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          audio: selectedMic ? { deviceId: { exact: selectedMic } } : true,
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+            ...(selectedMic ? { deviceId: { exact: selectedMic } } : {}),
+          },
           video: { width: { ideal: 1280 }, height: { ideal: 720 } },
         });
         if (!mounted) {

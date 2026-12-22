@@ -56,8 +56,9 @@ const encodeWavBase64 = (float32Arrays, inputSampleRate) => {
 };
 
 /**
- * Continuously listens to the local microphone using Web Audio PCM + VAD,
- * emitting clean 16kHz WAV chunks without MediaRecorder restarts or stalls.
+ * Continuously listens to the local microphone using a voice-band filter
+ * (85Hz–3600Hz) and an adaptive noise floor so background noise is ignored
+ * and only the main speaker's voice triggers translation.
  */
 export const useAudioCapture = ({
   localStream,
@@ -87,15 +88,21 @@ export const useAudioCapture = ({
     const audioOnlyStream = new MediaStream([audioTracks[0]]);
     let audioCtx = null;
     let source = null;
+    let highPass = null;
+    let lowPass = null;
     let processor = null;
     let silentGain = null;
     let resumeTimer = null;
 
-    const SILENCE_THRESHOLD = 0.006;
+    const MIN_SPEECH_RMS = 0.015;
+    const NOISE_MULTIPLIER = 2.6;
+    const CONSECUTIVE_SPEECH_FRAMES = 2;
     const SILENCE_DURATION_MS = 650;
     const MAX_CHUNK_MS = 4000;
-    const MIN_CHUNK_MS = 450;
+    const MIN_CHUNK_MS = 500;
 
+    let noiseFloor = 0.005;
+    let consecutiveSpeechFrames = 0;
     let preRoll = [];
     let pcmChunks = [];
     let speechDetected = false;
@@ -106,6 +113,7 @@ export const useAudioCapture = ({
       if (!speechDetected || pcmChunks.length === 0) {
         pcmChunks = [];
         speechDetected = false;
+        consecutiveSpeechFrames = 0;
         return;
       }
 
@@ -114,6 +122,7 @@ export const useAudioCapture = ({
       pcmChunks = [];
       speechDetected = false;
       silenceStart = 0;
+      consecutiveSpeechFrames = 0;
 
       if (durationMs < MIN_CHUNK_MS) return;
 
@@ -136,6 +145,16 @@ export const useAudioCapture = ({
       }
 
       source = audioCtx.createMediaStreamSource(audioOnlyStream);
+
+      // Isolate human speech frequencies (85 Hz - 3600 Hz) and cut fan/hum/hiss noise
+      highPass = audioCtx.createBiquadFilter();
+      highPass.type = 'highpass';
+      highPass.frequency.value = 85;
+
+      lowPass = audioCtx.createBiquadFilter();
+      lowPass.type = 'lowpass';
+      lowPass.frequency.value = 3600;
+
       processor = audioCtx.createScriptProcessor(4096, 1, 1);
       silentGain = audioCtx.createGain();
       silentGain.gain.value = 0;
@@ -151,37 +170,48 @@ export const useAudioCapture = ({
         }
         const rms = Math.sqrt(sumSquares / copy.length);
         const now = Date.now();
+        const dynamicThreshold = Math.max(MIN_SPEECH_RMS, noiseFloor * NOISE_MULTIPLIER);
 
-        if (rms > SILENCE_THRESHOLD) {
-          if (!speechDetected) {
+        if (rms > dynamicThreshold) {
+          consecutiveSpeechFrames += 1;
+          if (!speechDetected && consecutiveSpeechFrames >= CONSECUTIVE_SPEECH_FRAMES) {
             speechDetected = true;
             speechStart = now;
             pcmChunks = [...preRoll];
           }
-          silenceStart = 0;
-          pcmChunks.push(copy);
-          setIsSpeaking(true);
-
-          if (now - speechStart >= MAX_CHUNK_MS) {
-            flushSpeech(audioCtx.sampleRate);
+          if (speechDetected) {
+            silenceStart = 0;
+            pcmChunks.push(copy);
+            setIsSpeaking(true);
+            if (now - speechStart >= MAX_CHUNK_MS) {
+              flushSpeech(audioCtx.sampleRate);
+            }
+          } else {
+            preRoll.push(copy);
+            if (preRoll.length > 4) preRoll.shift();
           }
         } else {
+          consecutiveSpeechFrames = 0;
           setIsSpeaking(false);
-          if (speechDetected) {
+
+          // Adapt noise floor slowly during background silence
+          if (!speechDetected) {
+            noiseFloor = noiseFloor * 0.94 + rms * 0.06;
+            preRoll.push(copy);
+            if (preRoll.length > 4) preRoll.shift();
+          } else {
             pcmChunks.push(copy);
             if (!silenceStart) silenceStart = now;
             if (now - silenceStart >= SILENCE_DURATION_MS) {
               flushSpeech(audioCtx.sampleRate);
             }
-          } else {
-            // Keep a short 3-frame pre-roll so initial syllables are not clipped
-            preRoll.push(copy);
-            if (preRoll.length > 3) preRoll.shift();
           }
         }
       };
 
-      source.connect(processor);
+      source.connect(highPass);
+      highPass.connect(lowPass);
+      lowPass.connect(processor);
       processor.connect(silentGain);
       silentGain.connect(audioCtx.destination);
 
@@ -200,6 +230,8 @@ export const useAudioCapture = ({
       setIsSpeaking(false);
       if (resumeTimer) clearInterval(resumeTimer);
       processor?.disconnect();
+      lowPass?.disconnect();
+      highPass?.disconnect();
       silentGain?.disconnect();
       source?.disconnect();
       audioCtx?.close().catch(() => {});

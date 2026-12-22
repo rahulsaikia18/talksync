@@ -63,9 +63,14 @@ const SILENCE_HALLUCINATIONS = new Set([
   'thank you.',
   'thanks for watching.',
   'you',
+  'you.',
   'bye.',
   'thank you for watching.',
   'subtitles by the amara.org community',
+  '[music]',
+  '(music)',
+  '[applause]',
+  '...',
 ]);
 
 export const transcribeAudioChunk = async ({
@@ -97,7 +102,8 @@ export const transcribeAudioChunk = async ({
   });
 
   const text = (transcription?.text || '').trim();
-  if (!text || SILENCE_HALLUCINATIONS.has(text.toLowerCase())) {
+  const cleanedAlpha = text.replace(/[\s.,!?'"()[\]-]/g, '');
+  if (!text || cleanedAlpha.length < 2 || SILENCE_HALLUCINATIONS.has(text.toLowerCase())) {
     return { text: '', language: sourceLanguage };
   }
 

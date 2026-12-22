@@ -76,8 +76,15 @@ export const useWebRTC = ({ socket, meetingId, initialAudio = true, initialVideo
   const initMedia = useCallback(
     async ({ audio = initialAudio, video = initialVideo, audioDeviceId, videoDeviceId } = {}) => {
       try {
+        const audioConstraints = {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          ...(audioDeviceId ? { deviceId: { exact: audioDeviceId } } : {}),
+        };
+
         const stream = await navigator.mediaDevices.getUserMedia({
-          audio: audioDeviceId ? { deviceId: { exact: audioDeviceId } } : true,
+          audio: audioConstraints,
           video: videoDeviceId
             ? { deviceId: { exact: videoDeviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
             : { width: { ideal: 1280 }, height: { ideal: 720 } },
