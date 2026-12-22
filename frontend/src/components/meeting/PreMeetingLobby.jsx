@@ -6,6 +6,7 @@ export default function PreMeetingLobby({
   meetingId,
   defaultName = '',
   defaultLanguage = 'en',
+  defaultVoice = 'female',
   onJoin,
   joining = false,
 }) {
@@ -15,6 +16,7 @@ export default function PreMeetingLobby({
   const [displayName, setDisplayName] = useState(defaultName);
   const [speakingLanguage, setSpeakingLanguage] = useState(defaultLanguage);
   const [listeningLanguage, setListeningLanguage] = useState(defaultLanguage);
+  const [voice, setVoice] = useState(defaultVoice);
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [microphones, setMicrophones] = useState([]);
@@ -91,6 +93,7 @@ export default function PreMeetingLobby({
       displayName: displayName.trim() || defaultName,
       speakingLanguage,
       listeningLanguage,
+      voice,
       audioEnabled,
       videoEnabled,
       audioDeviceId: selectedMic,
@@ -228,6 +231,36 @@ export default function PreMeetingLobby({
                   </option>
                 ))}
               </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              Translated AI Voice
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setVoice('female')}
+                className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-colors ${
+                  ['female', 'alloy', 'nova', 'shimmer'].includes(voice)
+                    ? 'bg-blue-600 border-blue-500 text-white'
+                    : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'
+                }`}
+              >
+                Female Voice
+              </button>
+              <button
+                type="button"
+                onClick={() => setVoice('male')}
+                className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-colors ${
+                  ['male', 'echo', 'onyx'].includes(voice)
+                    ? 'bg-blue-600 border-blue-500 text-white'
+                    : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'
+                }`}
+              >
+                Male Voice
+              </button>
             </div>
           </div>
 

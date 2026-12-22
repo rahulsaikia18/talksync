@@ -56,8 +56,25 @@ export const useTranslationAudioQueue = ({ aiAudioMuted = false }) => {
 
     if (nextItem.useBrowserFallback && nextItem.translatedText && window.speechSynthesis) {
       const utterance = new SpeechSynthesisUtterance(nextItem.translatedText);
-      utterance.lang = getLanguageBcp47(nextItem.targetLanguage);
+      const bcp47 = getLanguageBcp47(nextItem.targetLanguage);
+      utterance.lang = bcp47;
       utterance.rate = nextItem.speed || 1.0;
+
+      const voices = window.speechSynthesis.getVoices?.() || [];
+      const langPrefix = bcp47.split('-')[0];
+      const matchingVoices = voices.filter((v) =>
+        v.lang?.toLowerCase().startsWith(langPrefix.toLowerCase())
+      );
+      if (matchingVoices.length > 0) {
+        const isMale = ['male', 'echo', 'onyx'].includes(nextItem.voice);
+        const preferred = matchingVoices.find((v) =>
+          isMale
+            ? /male|david|mark|daniel|alex|rishi|hemant/i.test(v.name)
+            : /female|samantha|zira|hazel|heera|kalpana|lekha|veena/i.test(v.name)
+        );
+        utterance.voice = preferred || matchingVoices[0];
+      }
+
       utterance.onend = finish;
       utterance.onerror = finish;
       window.speechSynthesis.speak(utterance);

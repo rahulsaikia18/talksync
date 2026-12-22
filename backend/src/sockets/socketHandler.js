@@ -347,6 +347,7 @@ export const setupSocketHandlers = (io) => {
               speakerName: speaker.displayName,
               translatedText,
               targetLanguage: targetLang,
+              voice: receiver.voice || 'female',
               audioBase64: ttsResult.audioBase64,
               mimeType: ttsResult.mimeType,
               useBrowserFallback: ttsResult.useBrowserFallback,

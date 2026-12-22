@@ -119,7 +119,34 @@ export default function TranslationPanel({
 
       <div className="border-t border-slate-800 pt-4 space-y-4">
         <div>
-          <label className="block text-xs font-medium text-slate-400 mb-1.5">AI Voice</label>
+          <label className="block text-xs font-medium text-slate-400 mb-2">
+            Translated Voice Gender
+          </label>
+          <div className="grid grid-cols-2 gap-2 mb-3">
+            <button
+              type="button"
+              onClick={() => onVoiceChange('female')}
+              className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-colors ${
+                ['female', 'alloy', 'nova', 'shimmer'].includes(voice)
+                  ? 'bg-blue-600 border-blue-500 text-white'
+                  : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'
+              }`}
+            >
+              Female
+            </button>
+            <button
+              type="button"
+              onClick={() => onVoiceChange('male')}
+              className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-colors ${
+                ['male', 'echo', 'onyx'].includes(voice)
+                  ? 'bg-blue-600 border-blue-500 text-white'
+                  : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'
+              }`}
+            >
+              Male
+            </button>
+          </div>
+          <label className="block text-xs font-medium text-slate-400 mb-1.5">AI Voice Profile</label>
           <select
             value={voice}
             onChange={(e) => onVoiceChange(e.target.value)}

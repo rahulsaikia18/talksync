@@ -18,11 +18,12 @@ export const SUPPORTED_LANGUAGES = [
 ];
 
 export const AI_VOICES = [
-  { id: 'alloy', name: 'Alloy (Balanced)' },
-  { id: 'nova', name: 'Nova (Warm)' },
-  { id: 'echo', name: 'Echo (Clear)' },
-  { id: 'onyx', name: 'Onyx (Deep)' },
-  { id: 'shimmer', name: 'Shimmer (Bright)' },
+  { id: 'female', name: 'Female Voice (Rachel — ElevenLabs)' },
+  { id: 'male', name: 'Male Voice (Adam — ElevenLabs)' },
+  { id: 'nova', name: 'Female — Bella (Warm)' },
+  { id: 'onyx', name: 'Male — Josh (Deep)' },
+  { id: 'echo', name: 'Male — Antoni (Clear)' },
+  { id: 'shimmer', name: 'Female — Elli (Bright)' },
 ];
 
 export const getLanguageName = (code) => {

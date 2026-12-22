@@ -37,7 +37,7 @@ const userSchema = new mongoose.Schema(
     },
     preferredVoice: {
       type: String,
-      default: 'alloy',
+      default: 'female',
     },
     translationPreferences: {
       enableVoiceTranslation: { type: Boolean, default: true },

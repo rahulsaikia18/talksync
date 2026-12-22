@@ -9,7 +9,7 @@ export default function Settings() {
   const { user, setUser } = useAuth();
 
   const [defaultLanguage, setDefaultLanguage] = useState(user?.defaultLanguage || 'en');
-  const [preferredVoice, setPreferredVoice] = useState(user?.preferredVoice || 'alloy');
+  const [preferredVoice, setPreferredVoice] = useState(user?.preferredVoice || 'female');
   const [translationPreferences, setTranslationPreferences] = useState({
     enableVoiceTranslation: user?.translationPreferences?.enableVoiceTranslation ?? true,
     enableTranslatedSubtitles: user?.translationPreferences?.enableTranslatedSubtitles ?? true,

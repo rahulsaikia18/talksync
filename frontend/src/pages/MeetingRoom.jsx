@@ -45,7 +45,7 @@ export default function MeetingRoom() {
   );
   const [subtitlesVisible, setSubtitlesVisible] = useState(true);
   const [aiAudioMuted, setAiAudioMuted] = useState(false);
-  const [voice, setVoice] = useState(user?.preferredVoice || 'alloy');
+  const [voice, setVoice] = useState(user?.preferredVoice || 'female');
   const [voiceSpeed, setVoiceSpeed] = useState(
     user?.translationPreferences?.voiceSpeed || 1.0
   );
@@ -247,6 +247,7 @@ export default function MeetingRoom() {
 
       setSpeakingLanguage(lobbyConfig.speakingLanguage);
       setListeningLanguage(lobbyConfig.listeningLanguage);
+      if (lobbyConfig.voice) setVoice(lobbyConfig.voice);
       setInLobby(false);
 
       socket.emit('join-room', {
@@ -257,7 +258,7 @@ export default function MeetingRoom() {
         audioEnabled: lobbyConfig.audioEnabled,
         videoEnabled: lobbyConfig.videoEnabled,
         enableVoiceTranslation,
-        voice,
+        voice: lobbyConfig.voice || voice,
         voiceSpeed,
       });
     } catch (err) {
@@ -337,6 +338,7 @@ export default function MeetingRoom() {
         meetingId={meetingId}
         defaultName={user?.name || ''}
         defaultLanguage={user?.defaultLanguage || 'en'}
+        defaultVoice={user?.preferredVoice || 'female'}
         onJoin={handleJoinFromLobby}
         joining={joining}
       />
