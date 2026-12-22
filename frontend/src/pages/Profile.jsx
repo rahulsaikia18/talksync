@@ -90,12 +90,12 @@ export default function Profile() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen flex flex-col bg-[#f8f9fa] text-[#202124]">
       <Navbar />
-      <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Profile</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <h1 className="text-2xl font-normal text-[#202124]">Profile</h1>
+          <p className="mt-1 text-sm text-[#5f6368]">
             Manage your personal information, email address, and account security.
           </p>
         </div>
@@ -103,60 +103,58 @@ export default function Profile() {
         {/* Profile Info */}
         <form
           onSubmit={handleProfileSave}
-          className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5"
+          className="p-6 rounded-2xl bg-white border border-[#dadce0] space-y-5"
         >
           <div className="flex items-center gap-4">
             {user?.profilePicture ? (
               <img
                 src={user.profilePicture}
                 alt={user.name}
-                className="h-16 w-16 rounded-full object-cover border border-slate-200 dark:border-slate-700"
+                className="h-16 w-16 rounded-full object-cover border border-[#dadce0]"
               />
             ) : (
-              <div className="h-16 w-16 rounded-full bg-blue-600 text-white flex items-center justify-center text-xl font-bold">
+              <div className="h-16 w-16 rounded-full bg-[#1a73e8] text-white flex items-center justify-center text-xl font-medium">
                 {(user?.name || 'U')[0].toUpperCase()}
               </div>
             )}
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-sm font-medium text-[#3c4043] mb-1">
                 Profile Picture
               </label>
               <input
                 type="file"
                 accept="image/*"
                 onChange={(e) => setImageFile(e.target.files?.[0] || null)}
-                className="text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 dark:file:bg-slate-800 file:text-slate-700 dark:file:text-slate-200"
+                className="text-xs text-[#5f6368] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-[#dadce0] file:bg-[#f8f9fa] file:text-[#3c4043]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-              Full Name
-            </label>
+            <label className="block text-sm font-medium text-[#3c4043] mb-1.5">Full Name</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#dadce0] bg-white text-sm focus:outline-none focus:border-[#1a73e8]"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-[#3c4043] mb-1.5">
               Email Address
             </label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#dadce0] bg-white text-sm focus:outline-none focus:border-[#1a73e8]"
             />
           </div>
 
           {awaitingEmailOtp && (
             <div>
-              <label className="block text-sm font-medium text-blue-600 dark:text-blue-400 mb-1.5">
+              <label className="block text-sm font-medium text-[#1a73e8] mb-1.5">
                 Enter OTP sent to {email}
               </label>
               <input
@@ -164,7 +162,7 @@ export default function Profile() {
                 value={emailOtp}
                 onChange={(e) => setEmailOtp(e.target.value)}
                 placeholder="6-digit OTP"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-blue-400 bg-white dark:bg-slate-950 text-sm"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#1a73e8] bg-white text-sm"
               />
             </div>
           )}
@@ -172,7 +170,7 @@ export default function Profile() {
           <button
             type="submit"
             disabled={savingProfile}
-            className="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-60"
+            className="px-5 py-2.5 rounded-lg bg-[#1a73e8] text-white text-sm font-medium hover:bg-[#1557b0] disabled:opacity-60"
           >
             {savingProfile ? 'Saving...' : 'Save Profile'}
           </button>
@@ -181,11 +179,11 @@ export default function Profile() {
         {/* Change Password */}
         <form
           onSubmit={handlePasswordChange}
-          className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4"
+          className="p-6 rounded-2xl bg-white border border-[#dadce0] space-y-4"
         >
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Change Password</h2>
+          <h2 className="text-base font-medium text-[#202124]">Change Password</h2>
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-[#3c4043] mb-1.5">
               Current Password
             </label>
             <input
@@ -193,12 +191,12 @@ export default function Profile() {
               required
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#dadce0] bg-white text-sm focus:outline-none focus:border-[#1a73e8]"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-sm font-medium text-[#3c4043] mb-1.5">
                 New Password
               </label>
               <input
@@ -206,11 +204,11 @@ export default function Profile() {
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#dadce0] bg-white text-sm focus:outline-none focus:border-[#1a73e8]"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-sm font-medium text-[#3c4043] mb-1.5">
                 Confirm New Password
               </label>
               <input
@@ -218,33 +216,31 @@ export default function Profile() {
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#dadce0] bg-white text-sm focus:outline-none focus:border-[#1a73e8]"
               />
             </div>
           </div>
           <button
             type="submit"
             disabled={savingPassword}
-            className="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold hover:opacity-90 disabled:opacity-60"
+            className="px-5 py-2.5 rounded-lg border border-[#dadce0] bg-white text-[#1a73e8] text-sm font-medium hover:bg-[#f8f9fa] disabled:opacity-60"
           >
             {savingPassword ? 'Updating...' : 'Update Password'}
           </button>
         </form>
 
         {/* Danger Zone */}
-        <div className="p-6 rounded-2xl border border-red-200 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-6 rounded-2xl border border-[#f28b82] bg-[#fce8e6]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-base font-semibold text-red-700 dark:text-red-400">
-              Delete Account
-            </h3>
-            <p className="text-xs text-red-600/80 dark:text-red-300/80 mt-1">
+            <h3 className="text-base font-medium text-[#c5221f]">Delete Account</h3>
+            <p className="text-xs text-[#c5221f]/80 mt-1">
               Permanently remove your profile and personal preferences.
             </p>
           </div>
           <button
             type="button"
             onClick={handleDeleteAccount}
-            className="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 shrink-0"
+            className="px-4 py-2 rounded-lg bg-[#d93025] text-white text-sm font-medium hover:bg-[#b31412] shrink-0"
           >
             Delete Account
           </button>

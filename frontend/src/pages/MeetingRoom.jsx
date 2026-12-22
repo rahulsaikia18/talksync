@@ -353,60 +353,24 @@ export default function MeetingRoom() {
   }
 
   return (
-    <div ref={containerRef} className="h-screen flex flex-col bg-slate-950 text-white overflow-hidden">
-      {/* Top Bar */}
-      <header className="h-14 px-4 sm:px-6 border-b border-slate-800 flex items-center justify-between bg-slate-950/90 shrink-0">
-        <div className="flex items-center gap-3">
-          <span className="font-semibold text-sm sm:text-base">TalkSync AI</span>
-          <span className="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-mono">
-            {meetingId}
+    <div ref={containerRef} className="h-screen flex flex-col bg-[#202124] text-white overflow-hidden">
+      {/* Compact Top Overlay for Mobile / Language Pair */}
+      <header className="h-12 px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-xs sm:text-sm font-medium text-slate-200 truncate">
+            {getLanguageName(speakingLanguage)} → {getLanguageName(listeningLanguage)}
           </span>
+        </div>
+
+        <div className="flex items-center gap-2 text-xs shrink-0">
+          <span className="md:hidden font-mono text-slate-300">{formatDuration(elapsedSeconds)}</span>
           <button
             type="button"
             onClick={handleCopyInvite}
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200"
+            className="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#3c4043] text-slate-200"
           >
-            <Copy className="h-3.5 w-3.5" /> Copy Link
+            <Copy className="h-3 w-3" /> Invite
           </button>
-        </div>
-
-        <div className="flex items-center gap-3 text-xs">
-          {translationStatus !== 'idle' ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-950 border border-blue-800 text-blue-300">
-              <Loader2 className="h-3 w-3 animate-spin" />
-              {translationStatus === 'transcribing'
-                ? 'Transcribing...'
-                : translationStatus === 'translating'
-                  ? 'Translating...'
-                  : translationStatus === 'synthesizing'
-                    ? 'Generating AI Voice...'
-                    : 'Listening...'}
-            </span>
-          ) : (
-            isListening && (
-              <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${
-                  isSpeaking
-                    ? 'bg-emerald-950/70 border-emerald-700 text-emerald-300'
-                    : 'bg-slate-900 border-slate-700 text-slate-300'
-                }`}
-              >
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    isSpeaking ? 'bg-emerald-400 animate-ping' : 'bg-emerald-500'
-                  }`}
-                />
-                {isSpeaking ? 'Voice Detected' : 'Listening'}
-              </span>
-            )
-          )}
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-300">
-            <Globe className="h-3.5 w-3.5 text-blue-400" />
-            {getLanguageName(speakingLanguage)} → {getLanguageName(listeningLanguage)}
-          </span>
-          <span className="font-mono text-slate-300 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">
-            {formatDuration(elapsedSeconds)}
-          </span>
           <span
             className={`h-2.5 w-2.5 rounded-full ${
               connected && connectionState === 'connected'
@@ -420,11 +384,11 @@ export default function MeetingRoom() {
         </div>
       </header>
 
-      {/* Main Content */}
+      {/* Google Meet Video Stage (Large Remote Stage + Floating Self-View PiP) */}
       <div className="flex-1 flex min-h-0 relative">
-        <div className="flex-1 p-3 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4 min-h-0 relative">
-          {/* Remote Participant Tile */}
-          <div className="relative rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 flex items-center justify-center">
+        <div className="flex-1 p-2 sm:p-4 relative min-h-0 flex items-center justify-center">
+          {/* Remote / Main Stage */}
+          <div className="relative w-full h-full rounded-2xl overflow-hidden bg-[#3c4043]/40 flex items-center justify-center">
             {remoteParticipant && remoteStream ? (
               <video
                 ref={remoteVideoRef}
@@ -435,57 +399,54 @@ export default function MeetingRoom() {
             ) : null}
 
             {(!remoteParticipant || !remoteStream || !remoteVideoEnabled) && (
-              <div className="flex flex-col items-center gap-2 text-slate-400 p-6 text-center">
-                <div className="h-16 w-16 rounded-full bg-slate-800 flex items-center justify-center text-xl font-bold text-white">
+              <div className="flex flex-col items-center gap-3 text-slate-300 p-6 text-center">
+                <div className="h-20 w-20 rounded-full bg-blue-600 flex items-center justify-center text-2xl font-medium text-white">
                   {remoteParticipant ? remoteParticipant.displayName[0].toUpperCase() : '?'}
                 </div>
-                <p className="text-sm font-medium text-slate-200">
+                <p className="text-sm sm:text-base font-normal text-slate-200">
                   {remoteParticipant
-                    ? `${remoteParticipant.displayName} (Camera Off)`
-                    : 'Waiting for the second participant to join...'}
+                    ? `${remoteParticipant.displayName}`
+                    : 'Waiting for the other participant to join...'}
                 </p>
                 {!remoteParticipant && (
                   <button
                     type="button"
                     onClick={handleCopyInvite}
-                    className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-xs font-semibold text-white"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-xs font-medium text-white"
                   >
-                    <Copy className="h-3.5 w-3.5" /> Copy Invite Link
+                    <Copy className="h-3.5 w-3.5" /> Copy joining info
                   </button>
                 )}
               </div>
             )}
 
             {remoteParticipant && (
-              <div className="absolute bottom-3 left-3 px-3 py-1 rounded-lg bg-slate-950/75 backdrop-blur-sm text-xs font-medium flex items-center gap-2">
+              <div className="absolute bottom-3 left-3 px-3 py-1 rounded-md bg-black/50 backdrop-blur-sm text-xs font-medium flex items-center gap-2">
                 <span>{remoteParticipant.displayName}</span>
                 {!remoteAudioEnabled && <MicOff className="h-3.5 w-3.5 text-red-400" />}
               </div>
             )}
-          </div>
 
-          {/* Local Participant Tile */}
-          <div className="relative rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 flex items-center justify-center">
-            <video
-              ref={localVideoRef}
-              autoPlay
-              muted
-              playsInline
-              className={`w-full h-full object-cover ${
-                screenSharing ? '' : 'scale-x-[-1]'
-              } ${videoEnabled || screenSharing ? 'block' : 'hidden'}`}
-            />
-            {!videoEnabled && !screenSharing && (
-              <div className="flex flex-col items-center gap-2 text-slate-400">
-                <div className="h-16 w-16 rounded-full bg-slate-800 flex items-center justify-center text-xl font-bold text-white">
+            {/* Floating Self-View PiP (Google Meet style) */}
+            <div className="absolute bottom-3 right-3 w-32 sm:w-52 aspect-video rounded-xl overflow-hidden bg-[#202124] border border-white/15 shadow-2xl flex items-center justify-center z-10">
+              <video
+                ref={localVideoRef}
+                autoPlay
+                muted
+                playsInline
+                className={`w-full h-full object-cover ${
+                  screenSharing ? '' : 'scale-x-[-1]'
+                } ${videoEnabled || screenSharing ? 'block' : 'hidden'}`}
+              />
+              {!videoEnabled && !screenSharing && (
+                <div className="h-10 w-10 rounded-full bg-blue-600 flex items-center justify-center text-sm font-medium text-white">
                   {(user?.name || 'Y')[0].toUpperCase()}
                 </div>
-                <p className="text-sm">Camera Off</p>
+              )}
+              <div className="absolute bottom-1.5 left-2 px-2 py-0.5 rounded bg-black/55 text-[10px] font-medium flex items-center gap-1">
+                <span>You</span>
+                {!audioEnabled && <MicOff className="h-2.5 w-2.5 text-red-400" />}
               </div>
-            )}
-            <div className="absolute bottom-3 left-3 px-3 py-1 rounded-lg bg-slate-950/75 backdrop-blur-sm text-xs font-medium flex items-center gap-2">
-              <span>{user?.name} (You)</span>
-              {!audioEnabled && <MicOff className="h-3.5 w-3.5 text-red-400" />}
             </div>
           </div>
 
@@ -527,14 +488,19 @@ export default function MeetingRoom() {
         />
       </div>
 
-      {/* Bottom Controls */}
+      {/* Google Meet Bottom Bar */}
       <MeetingControls
+        meetingId={meetingId}
+        elapsedSeconds={elapsedSeconds}
         audioEnabled={audioEnabled}
         videoEnabled={videoEnabled}
         screenSharing={screenSharing}
         subtitlesVisible={subtitlesVisible}
         translationPanelOpen={translationPanelOpen}
         isFullscreen={isFullscreen}
+        isListening={isListening}
+        isSpeaking={isSpeaking}
+        translationStatus={translationStatus}
         onToggleAudio={toggleAudio}
         onToggleVideo={toggleVideo}
         onToggleScreenShare={screenSharing ? stopScreenShare : startScreenShare}

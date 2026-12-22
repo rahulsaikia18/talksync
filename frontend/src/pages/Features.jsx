@@ -19,12 +19,12 @@ const FEATURES = [
   {
     icon: Volume2,
     title: 'AI Voice Dubbing',
-    desc: 'Translated sentences are synthesized into natural speech and played sequentially through an overlap-free audio queue.',
+    desc: 'Translated sentences are synthesized into natural male or female speech and played sequentially through an overlap-free queue.',
   },
   {
     icon: Subtitles,
     title: 'Real-Time Subtitles',
-    desc: 'Dynamic subtitles display speaker name, original speech, and translated text with independent visibility toggles.',
+    desc: 'Clean captions over video display original and translated speech with independent visibility toggles.',
   },
   {
     icon: Users,
@@ -50,14 +50,14 @@ const FEATURES = [
 
 export default function Features() {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen flex flex-col bg-white text-[#202124]">
       <Navbar />
-      <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-normal text-[#202124] tracking-tight">
             Platform Features
           </h1>
-          <p className="mt-3 text-slate-600 dark:text-slate-400">
+          <p className="mt-3 text-[#5f6368]">
             Purpose-built for clear, natural, two-way multilingual conversations.
           </p>
         </div>
@@ -66,15 +66,13 @@ export default function Features() {
           {FEATURES.map((f) => (
             <div
               key={f.title}
-              className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+              className="p-6 rounded-2xl bg-[#f8f9fa] border border-[#dadce0]"
             >
-              <div className="h-10 w-10 rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-4">
+              <div className="h-10 w-10 rounded-xl bg-[#e8f0fe] text-[#1a73e8] flex items-center justify-center mb-4">
                 <f.icon className="h-5 w-5" />
               </div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{f.title}</h2>
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                {f.desc}
-              </p>
+              <h2 className="text-base font-medium text-[#202124]">{f.title}</h2>
+              <p className="mt-2 text-sm text-[#5f6368] leading-relaxed">{f.desc}</p>
             </div>
           ))}
         </div>

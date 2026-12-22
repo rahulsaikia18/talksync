@@ -92,42 +92,35 @@ export default function MeetingHistory() {
             description="Try clearing your filters or start a new meeting from the dashboard."
           />
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
-                <tr>
-                  <th className="px-5 py-3.5">Meeting ID</th>
-                  <th className="px-5 py-3.5">Date</th>
-                  <th className="px-5 py-3.5">Time</th>
-                  <th className="px-5 py-3.5">Duration</th>
-                  <th className="px-5 py-3.5">Participants</th>
-                  <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {meetings.map((m) => (
-                  <tr key={m._id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="px-5 py-4 font-mono text-xs">{m.meetingId}</td>
-                    <td className="px-5 py-4">{formatDate(m.startTime)}</td>
-                    <td className="px-5 py-4 text-slate-500 dark:text-slate-400">
-                      {formatTime(m.startTime)} — {m.endTime ? formatTime(m.endTime) : 'Ongoing'}
-                    </td>
-                    <td className="px-5 py-4">{formatHumanDuration(m.duration)}</td>
-                    <td className="px-5 py-4">
-                      {m.participants?.map((p) => p.name).join(', ') || '—'}
-                    </td>
-                    <td className="px-5 py-4">
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800">
-                        {m.status}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4 text-right space-x-2">
+          <>
+            {/* Mobile Card List */}
+            <div className="space-y-3 md:hidden">
+              {meetings.map((m) => (
+                <div
+                  key={m._id}
+                  className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                      {m.meetingId}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
+                      {m.status}
+                    </span>
+                  </div>
+                  <div className="text-sm font-medium text-slate-900">
+                    {m.participants?.map((p) => p.name).join(', ') || '—'}
+                  </div>
+                  <div className="text-xs text-slate-500 flex items-center justify-between">
+                    <span>
+                      {formatDate(m.startTime)} • {formatHumanDuration(m.duration)}
+                    </span>
+                    <div className="space-x-2">
                       <button
                         type="button"
                         onClick={() => setSelectedMeeting(m)}
                         aria-label="View meeting details"
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        className="p-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-slate-100"
                       >
                         <Eye className="h-4 w-4" />
                       </button>
@@ -135,16 +128,71 @@ export default function MeetingHistory() {
                         type="button"
                         onClick={() => handleDelete(m._id)}
                         aria-label="Delete meeting history"
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        className="p-1.5 rounded-lg text-slate-600 hover:text-red-600 hover:bg-slate-100"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
-                    </td>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+                  <tr>
+                    <th className="px-5 py-3.5">Meeting ID</th>
+                    <th className="px-5 py-3.5">Date</th>
+                    <th className="px-5 py-3.5">Time</th>
+                    <th className="px-5 py-3.5">Duration</th>
+                    <th className="px-5 py-3.5">Participants</th>
+                    <th className="px-5 py-3.5">Status</th>
+                    <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {meetings.map((m) => (
+                    <tr key={m._id} className="hover:bg-slate-50">
+                      <td className="px-5 py-4 font-mono text-xs">{m.meetingId}</td>
+                      <td className="px-5 py-4">{formatDate(m.startTime)}</td>
+                      <td className="px-5 py-4 text-slate-500">
+                        {formatTime(m.startTime)} — {m.endTime ? formatTime(m.endTime) : 'Ongoing'}
+                      </td>
+                      <td className="px-5 py-4">{formatHumanDuration(m.duration)}</td>
+                      <td className="px-5 py-4">
+                        {m.participants?.map((p) => p.name).join(', ') || '—'}
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100">
+                          {m.status}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 text-right space-x-2">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedMeeting(m)}
+                          aria-label="View meeting details"
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-slate-100"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(m._id)}
+                          aria-label="Delete meeting history"
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-slate-100"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </main>
 

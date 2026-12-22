@@ -23,7 +23,7 @@ export default function TranslationPanel({
   if (!isOpen) return null;
 
   return (
-    <aside className="w-full sm:w-80 bg-slate-900 border-l border-slate-800 p-5 flex flex-col gap-5 overflow-y-auto custom-scrollbar text-white">
+    <aside className="fixed inset-0 z-40 md:static md:z-auto w-full md:w-80 bg-slate-900 border-l border-slate-800 p-5 flex flex-col gap-5 overflow-y-auto custom-scrollbar text-white">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold">AI Translation Settings</h2>
         <button

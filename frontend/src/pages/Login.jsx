@@ -95,7 +95,7 @@ export default function Login() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-2.5 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-60 transition-colors"
+          className="w-full py-2.5 rounded-lg bg-[#1a73e8] text-white font-medium hover:bg-[#1557b0] disabled:opacity-60 transition-colors"
         >
           {isSubmitting ? 'Signing in...' : 'Sign In'}
         </button>
@@ -103,7 +103,7 @@ export default function Login() {
 
       <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
         Don&apos;t have an account?{' '}
-        <Link to="/register" className="font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+        <Link to="/register" className="font-medium text-[#1a73e8] hover:underline">
           Create one
         </Link>
       </p>

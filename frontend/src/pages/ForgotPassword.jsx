@@ -44,7 +44,7 @@ export default function ForgotPassword() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-2.5 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-60 transition-colors"
+          className="w-full py-2.5 rounded-lg bg-[#1a73e8] text-white font-medium hover:bg-[#1557b0] disabled:opacity-60 transition-colors"
         >
           {isSubmitting ? 'Sending OTP...' : 'Send Reset OTP'}
         </button>

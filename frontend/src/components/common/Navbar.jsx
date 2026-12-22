@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Menu, X, LogOut, LayoutDashboard, User, Settings, History } from 'lucide-react';
 import Logo from './Logo';
-import ThemeToggle from './ThemeToggle';
 import { useAuth } from '../../context/AuthContext';
 
 export default function Navbar() {
@@ -17,13 +16,11 @@ export default function Navbar() {
 
   const navLinkClass = ({ isActive }) =>
     `text-sm font-medium transition-colors ${
-      isActive
-        ? 'text-blue-600 dark:text-blue-400'
-        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+      isActive ? 'text-[#1a73e8]' : 'text-[#5f6368] hover:text-[#202124]'
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#dadce0] bg-white/95 backdrop-blur-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <Logo to={isAuthenticated ? '/dashboard' : '/'} />
 
@@ -47,7 +44,7 @@ export default function Navbar() {
             <>
               <NavLink to="/dashboard" className={navLinkClass}>
                 <span className="inline-flex items-center gap-1.5">
-                  <LayoutDashboard className="h-4 w-4" /> Dashboard
+                  <LayoutDashboard className="h-4 w-4" /> Meet
                 </span>
               </NavLink>
               <NavLink to="/history" className={navLinkClass}>
@@ -70,45 +67,41 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
-          <ThemeToggle />
           {!isAuthenticated ? (
             <>
               <Link
                 to="/login"
-                className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white"
+                className="px-4 py-2 rounded-lg text-sm font-medium text-[#1a73e8] hover:bg-[#e8f0fe]/60 transition-colors"
               >
-                Log in
+                Sign in
               </Link>
               <Link
                 to="/register"
-                className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors shadow-sm"
+                className="px-5 py-2.5 rounded-lg text-sm font-medium bg-[#1a73e8] text-white hover:bg-[#1557b0] transition-colors"
               >
-                Get Started
+                Get started
               </Link>
             </>
           ) : (
             <div className="flex items-center gap-3">
-              <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                {user?.name}
-              </span>
+              <span className="text-sm font-medium text-[#3c4043]">{user?.name}</span>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium border border-[#dadce0] text-[#3c4043] hover:bg-[#f8f9fa] transition-colors"
               >
-                <LogOut className="h-4 w-4" /> Logout
+                <LogOut className="h-4 w-4" /> Sign out
               </button>
             </div>
           )}
         </div>
 
-        <div className="flex md:hidden items-center gap-2">
-          <ThemeToggle />
+        <div className="flex md:hidden items-center">
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle menu"
-            className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200"
+            className="p-2 rounded-lg border border-[#dadce0] text-[#3c4043] hover:bg-[#f8f9fa]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -116,50 +109,50 @@ export default function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-4 space-y-3">
+        <div className="md:hidden border-t border-[#dadce0] bg-white px-4 py-4 space-y-3">
           {!isAuthenticated ? (
             <>
-              <Link to="/" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-medium">
+              <Link to="/" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-medium text-[#202124]">
                 Home
               </Link>
-              <Link to="/features" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-medium">
+              <Link to="/features" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-medium text-[#202124]">
                 Features
               </Link>
-              <Link to="/about" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-medium">
+              <Link to="/about" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-medium text-[#202124]">
                 About
               </Link>
-              <Link to="/contact" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-medium">
+              <Link to="/contact" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-medium text-[#202124]">
                 Contact
               </Link>
               <div className="pt-2 flex gap-2">
                 <Link
                   to="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="flex-1 text-center py-2 rounded-lg border border-slate-200 dark:border-slate-800 text-sm font-medium"
+                  className="flex-1 text-center py-2.5 rounded-lg border border-[#dadce0] text-sm font-medium text-[#1a73e8]"
                 >
-                  Log in
+                  Sign in
                 </Link>
                 <Link
                   to="/register"
                   onClick={() => setMobileOpen(false)}
-                  className="flex-1 text-center py-2 rounded-lg bg-blue-600 text-white text-sm font-medium"
+                  className="flex-1 text-center py-2.5 rounded-lg bg-[#1a73e8] text-white text-sm font-medium"
                 >
-                  Get Started
+                  Get started
                 </Link>
               </div>
             </>
           ) : (
             <>
-              <Link to="/dashboard" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-medium">
-                Dashboard
+              <Link to="/dashboard" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-medium text-[#202124]">
+                Meet
               </Link>
-              <Link to="/history" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-medium">
+              <Link to="/history" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-medium text-[#202124]">
                 Meeting History
               </Link>
-              <Link to="/profile" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-medium">
+              <Link to="/profile" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-medium text-[#202124]">
                 Profile
               </Link>
-              <Link to="/settings" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-medium">
+              <Link to="/settings" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-medium text-[#202124]">
                 Settings
               </Link>
               <button
@@ -168,9 +161,9 @@ export default function Navbar() {
                   setMobileOpen(false);
                   handleLogout();
                 }}
-                className="w-full text-left py-1.5 text-sm font-medium text-red-600 dark:text-red-400"
+                className="w-full text-left py-1.5 text-sm font-medium text-[#d93025]"
               >
-                Logout
+                Sign out
               </button>
             </>
           )}

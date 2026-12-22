@@ -95,7 +95,7 @@ export default function ResetPassword() {
           <button
             type="submit"
             disabled={loading || otp.length !== 6}
-            className="w-full py-2.5 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-60 transition-colors"
+            className="w-full py-2.5 rounded-lg bg-[#1a73e8] text-white font-medium hover:bg-[#1557b0] disabled:opacity-60 transition-colors"
           >
             {loading ? 'Verifying...' : 'Verify OTP'}
           </button>
@@ -131,7 +131,7 @@ export default function ResetPassword() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-60 transition-colors"
+            className="w-full py-2.5 rounded-lg bg-[#1a73e8] text-white font-medium hover:bg-[#1557b0] disabled:opacity-60 transition-colors"
           >
             {loading ? 'Updating...' : 'Reset Password'}
           </button>

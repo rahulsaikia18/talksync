@@ -47,7 +47,7 @@ export default function OtpInput({ value = '', onChange, length = 6 }) {
           onChange={(e) => handleChange(idx, e.target.value)}
           onKeyDown={(e) => handleKeyDown(idx, e)}
           aria-label={`OTP digit ${idx + 1}`}
-          className="w-11 h-12 sm:w-12 sm:h-13 text-center text-lg font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-11 h-12 sm:w-12 sm:h-13 text-center text-lg font-medium rounded-lg border border-[#dadce0] bg-white text-[#202124] focus:outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8]"
         />
       ))}
     </div>

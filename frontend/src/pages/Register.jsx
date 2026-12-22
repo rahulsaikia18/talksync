@@ -134,7 +134,7 @@ export default function Register() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-2.5 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-60 transition-colors"
+          className="w-full py-2.5 rounded-lg bg-[#1a73e8] text-white font-medium hover:bg-[#1557b0] disabled:opacity-60 transition-colors"
         >
           {isSubmitting ? 'Sending OTP...' : 'Continue'}
         </button>
@@ -142,7 +142,7 @@ export default function Register() {
 
       <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
         Already have an account?{' '}
-        <Link to="/login" className="font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+        <Link to="/login" className="font-medium text-[#1a73e8] hover:underline">
           Sign in
         </Link>
       </p>
