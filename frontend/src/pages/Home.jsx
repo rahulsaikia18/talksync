@@ -7,15 +7,19 @@ import {
   Subtitles,
   ShieldCheck,
   Zap,
-  Globe,
   Play,
   ArrowRight,
   ChevronDown,
-  Lock,
 } from 'lucide-react';
 import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
 import Modal from '../components/common/Modal';
+import RevealOnScroll from '../components/common/RevealOnScroll';
+import {
+  HeroMeetingSvg,
+  SecurityShieldSvg,
+  TranslationBridgeSvg,
+} from '../components/common/Illustrations';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
 
 const FAQS = [
@@ -46,42 +50,44 @@ export default function Home() {
       <Navbar />
 
       <main className="flex-1">
-        {/* Hero Section (Google Meet Clean Light Style) */}
-        <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#e8f0fe] text-[#1967d2] text-xs font-medium mb-6">
-              <Globe className="h-3.5 w-3.5" />
-              Speak Naturally. Understand Globally.
-            </div>
-            <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-normal text-[#202124] tracking-tight leading-[1.12]">
-              Every Conversation. Every Language. One Meeting.
-            </h1>
-            <p className="mt-6 text-base sm:text-xl text-[#5f6368] max-w-3xl mx-auto leading-relaxed">
-              TalkSync AI is a real-time 1-on-1 video conferencing platform with live AI speech
-              translation, natural voice dubbing, and synchronized bilingual subtitles.
-            </p>
-            <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-              <Link
-                to="/register"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#1a73e8] text-white font-medium hover:bg-[#1557b0] transition-colors"
-              >
-                Get Started <ArrowRight className="h-4 w-4" />
-              </Link>
-              <button
-                type="button"
-                onClick={() => setDemoOpen(true)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg border border-[#dadce0] bg-white text-[#1a73e8] font-medium hover:bg-[#f8f9fa] transition-colors"
-              >
-                <Play className="h-4 w-4" /> Watch Demo
-              </button>
-            </div>
+        {/* Hero Section */}
+        <section className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#f1f3f4]">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <RevealOnScroll direction="left" className="lg:col-span-6 text-center lg:text-left">
+              <h1 className="text-4xl sm:text-5xl lg:text-[50px] font-normal text-[#202124] tracking-tight leading-[1.12]">
+                Every Conversation. Every Language. One Meeting.
+              </h1>
+              <p className="mt-5 text-base sm:text-lg text-[#5f6368] max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                TalkSync AI is a real-time 1-on-1 video conferencing platform with live AI speech
+                translation, natural voice dubbing, and synchronized bilingual subtitles.
+              </p>
+              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+                <Link
+                  to="/register"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#1a73e8] text-white font-medium hover:bg-[#1557b0] transition-colors shadow-sm"
+                >
+                  Get Started <ArrowRight className="h-4 w-4" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setDemoOpen(true)}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg border border-[#dadce0] bg-white text-[#1a73e8] font-medium hover:bg-[#f8f9fa] transition-colors"
+                >
+                  <Play className="h-4 w-4" /> Watch Demo
+                </button>
+              </div>
+            </RevealOnScroll>
+
+            <RevealOnScroll direction="right" delay={120} className="lg:col-span-6">
+              <HeroMeetingSvg />
+            </RevealOnScroll>
           </div>
         </section>
 
         {/* Product Features */}
-        <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-[#dadce0] bg-[#f8f9fa]">
+        <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-[#dadce0] bg-white">
           <div className="max-w-7xl mx-auto">
-            <div className="text-center max-w-2xl mx-auto mb-12">
+            <RevealOnScroll className="text-center max-w-2xl mx-auto mb-12">
               <h2 className="text-3xl font-normal text-[#202124] tracking-tight">
                 Built for seamless cross-language meetings
               </h2>
@@ -89,7 +95,7 @@ export default function Home() {
                 Everything you expect from a modern video call, enhanced with an independent
                 two-way AI translation pipeline.
               </p>
-            </div>
+            </RevealOnScroll>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[
@@ -123,32 +129,35 @@ export default function Home() {
                   title: 'Private by Default',
                   desc: 'No permanent audio or video recordings. Meetings are strictly capped at two verified participants.',
                 },
-              ].map((feat) => (
-                <div
-                  key={feat.title}
-                  className="p-6 rounded-2xl border border-[#dadce0] bg-white"
-                >
-                  <div className="h-10 w-10 rounded-xl bg-[#e8f0fe] text-[#1a73e8] flex items-center justify-center mb-4">
-                    <feat.icon className="h-5 w-5" />
+              ].map((feat, idx) => (
+                <RevealOnScroll key={feat.title} delay={idx * 60}>
+                  <div className="h-full p-6 rounded-2xl border border-[#dadce0] bg-[#f8f9fa] hover:bg-white hover:shadow-sm transition-all duration-300">
+                    <div className="h-10 w-10 rounded-xl bg-[#e8f0fe] text-[#1a73e8] flex items-center justify-center mb-4">
+                      <feat.icon className="h-5 w-5" />
+                    </div>
+                    <h3 className="text-base font-medium text-[#202124]">{feat.title}</h3>
+                    <p className="mt-2 text-sm text-[#5f6368] leading-relaxed">{feat.desc}</p>
                   </div>
-                  <h3 className="text-base font-medium text-[#202124]">{feat.title}</h3>
-                  <p className="mt-2 text-sm text-[#5f6368] leading-relaxed">{feat.desc}</p>
-                </div>
+                </RevealOnScroll>
               ))}
             </div>
           </div>
         </section>
 
         {/* How It Works */}
-        <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-[#dadce0] bg-white">
+        <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-[#dadce0] bg-[#f1f3f4]">
           <div className="max-w-5xl mx-auto">
-            <div className="text-center mb-12">
+            <RevealOnScroll className="text-center mb-10">
               <h2 className="text-3xl font-normal text-[#202124] tracking-tight">How It Works</h2>
               <p className="mt-3 text-[#5f6368]">
                 Four steps from spoken word to translated voice in your partner&apos;s ear.
               </p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="mt-8">
+                <TranslationBridgeSvg />
+              </div>
+            </RevealOnScroll>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {[
                 {
                   step: '01',
@@ -170,20 +179,22 @@ export default function Home() {
                   title: 'Hear & Read Live',
                   desc: 'Your partner hears the dubbed AI voice and reads synchronized subtitles in real time.',
                 },
-              ].map((item) => (
-                <div key={item.step} className="p-5 rounded-2xl bg-[#f8f9fa] border border-[#dadce0]">
-                  <span className="text-xs font-semibold text-[#1a73e8]">STEP {item.step}</span>
-                  <h3 className="mt-2 text-base font-medium text-[#202124]">{item.title}</h3>
-                  <p className="mt-1.5 text-sm text-[#5f6368]">{item.desc}</p>
-                </div>
+              ].map((item, idx) => (
+                <RevealOnScroll key={item.step} delay={idx * 70}>
+                  <div className="h-full p-5 rounded-2xl bg-white border border-[#dadce0]">
+                    <span className="text-xs font-semibold text-[#1a73e8]">STEP {item.step}</span>
+                    <h3 className="mt-2 text-base font-medium text-[#202124]">{item.title}</h3>
+                    <p className="mt-1.5 text-sm text-[#5f6368]">{item.desc}</p>
+                  </div>
+                </RevealOnScroll>
               ))}
             </div>
           </div>
         </section>
 
         {/* Supported Languages */}
-        <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-[#dadce0] bg-[#f8f9fa]">
-          <div className="max-w-5xl mx-auto text-center">
+        <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-[#dadce0] bg-white">
+          <RevealOnScroll className="max-w-5xl mx-auto text-center">
             <h2 className="text-3xl font-normal text-[#202124] tracking-tight">
               Supported Languages
             </h2>
@@ -194,35 +205,35 @@ export default function Home() {
               {SUPPORTED_LANGUAGES.map((lang) => (
                 <div
                   key={lang.code}
-                  className="px-4 py-2 rounded-full border border-[#dadce0] bg-white text-sm font-medium text-[#202124]"
+                  className="px-4 py-2 rounded-full border border-[#dadce0] bg-[#f8f9fa] text-sm font-medium text-[#202124] hover:border-[#1a73e8] transition-colors"
                 >
                   {lang.name} <span className="text-[#5f6368] ml-1">({lang.nativeName})</span>
                 </div>
               ))}
             </div>
-          </div>
+          </RevealOnScroll>
         </section>
 
         {/* Privacy & Security */}
-        <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-[#dadce0] bg-white">
-          <div className="max-w-4xl mx-auto rounded-2xl border border-[#dadce0] bg-[#f8f9fa] p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center gap-6">
-            <div className="h-12 w-12 rounded-2xl bg-[#e6f4ea] text-[#1e8e3e] flex items-center justify-center shrink-0">
-              <Lock className="h-6 w-6" />
+        <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-[#dadce0] bg-[#f8f9fa]">
+          <RevealOnScroll>
+            <div className="max-w-4xl mx-auto rounded-2xl border border-[#dadce0] bg-white p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center gap-6">
+              <SecurityShieldSvg />
+              <div>
+                <h2 className="text-2xl font-normal text-[#202124]">Privacy &amp; Security First</h2>
+                <p className="mt-2 text-sm text-[#5f6368] leading-relaxed">
+                  Every meeting is protected by JWT authentication, email OTP verification, strict
+                  two-participant room enforcement, and rate-limited APIs. Audio and video streams
+                  are never permanently recorded or stored.
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-2xl font-normal text-[#202124]">Privacy &amp; Security First</h2>
-              <p className="mt-2 text-sm text-[#5f6368] leading-relaxed">
-                Every meeting is protected by JWT authentication, email OTP verification, strict
-                two-participant room enforcement, and rate-limited APIs. Audio and video streams
-                are never permanently recorded or stored.
-              </p>
-            </div>
-          </div>
+          </RevealOnScroll>
         </section>
 
         {/* FAQ */}
-        <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-[#dadce0] bg-[#f8f9fa]">
-          <div className="max-w-3xl mx-auto">
+        <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-[#dadce0] bg-[#f1f3f4]">
+          <RevealOnScroll className="max-w-3xl mx-auto">
             <h2 className="text-3xl font-normal text-[#202124] text-center mb-10">
               Frequently Asked Questions
             </h2>
@@ -239,7 +250,7 @@ export default function Home() {
                   >
                     <span>{item.q}</span>
                     <ChevronDown
-                      className={`h-4 w-4 text-[#5f6368] transition-transform ${
+                      className={`h-4 w-4 text-[#5f6368] transition-transform duration-300 ${
                         openFaq === idx ? 'rotate-180' : ''
                       }`}
                     />
@@ -250,12 +261,12 @@ export default function Home() {
                 </div>
               ))}
             </div>
-          </div>
+          </RevealOnScroll>
         </section>
 
         {/* Final CTA */}
         <section className="py-20 px-4 sm:px-6 lg:px-8 border-t border-[#dadce0] bg-white text-center">
-          <div className="max-w-2xl mx-auto">
+          <RevealOnScroll className="max-w-2xl mx-auto">
             <h2 className="text-3xl font-normal text-[#202124] tracking-tight">
               Ready to speak without language barriers?
             </h2>
@@ -263,7 +274,7 @@ export default function Home() {
               Create your free account, verify your email, and launch your first translated 1-on-1
               meeting in seconds.
             </p>
-            <div className="mt-7 flex justify-center gap-3.5">
+            <div className="mt-7 flex flex-col sm:flex-row justify-center gap-3.5">
               <Link
                 to="/register"
                 className="px-6 py-3 rounded-lg bg-[#1a73e8] text-white font-medium hover:bg-[#1557b0] transition-colors"
@@ -277,7 +288,7 @@ export default function Home() {
                 Contact Us
               </Link>
             </div>
-          </div>
+          </RevealOnScroll>
         </section>
       </main>
 

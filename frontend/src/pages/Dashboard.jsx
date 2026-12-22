@@ -13,6 +13,8 @@ import {
 import Navbar from '../components/common/Navbar';
 import LoadingSkeleton from '../components/common/LoadingSkeleton';
 import EmptyState from '../components/common/EmptyState';
+import RevealOnScroll from '../components/common/RevealOnScroll';
+import { DashboardCallSvg } from '../components/common/Illustrations';
 import { useAuth } from '../context/AuthContext';
 import { meetingService } from '../services/meetingService';
 import { extractMeetingId, formatDate, formatHumanDuration } from '../utils/formatters';
@@ -74,7 +76,7 @@ export default function Dashboard() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
         {/* Google Meet style 2-column Hero */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-6">
+          <RevealOnScroll direction="left" className="lg:col-span-6 space-y-6">
             <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-normal text-slate-900 tracking-tight leading-[1.18]">
               Video calls and meetings with live AI translation
             </h1>
@@ -125,11 +127,12 @@ export default function Dashboard() {
                 <strong className="text-slate-700">{getLanguageName(user?.defaultLanguage)}</strong>
               </span>
             </div>
-          </div>
+          </RevealOnScroll>
 
           {/* Right Summary Card */}
-          <div className="lg:col-span-6">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 sm:p-8 space-y-6">
+          <RevealOnScroll direction="right" delay={100} className="lg:col-span-6">
+            <div className="rounded-2xl border border-[#dadce0] bg-[#f1f3f4] p-6 sm:p-8 space-y-5">
+              <DashboardCallSvg />
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-4 rounded-xl bg-white border border-slate-200">
                   <div className="flex items-center justify-between text-xs text-slate-500">
@@ -160,7 +163,7 @@ export default function Dashboard() {
                 </Link>
               </div>
             </div>
-          </div>
+          </RevealOnScroll>
         </section>
 
         {/* Recent Meetings */}
