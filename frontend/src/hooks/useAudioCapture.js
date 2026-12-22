@@ -1,8 +1,63 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
- * Captures local microphone audio in voice-activity-aware chunks and emits
- * base64 audio segments over Socket.IO for Groq Whisper transcription.
+ * Downsamples Float32 PCM audio to 16kHz mono 16-bit WAV for Groq Whisper.
+ */
+const encodeWavBase64 = (float32Arrays, inputSampleRate) => {
+  const totalLength = float32Arrays.reduce((sum, arr) => sum + arr.length, 0);
+  const merged = new Float32Array(totalLength);
+  let offset = 0;
+  for (const arr of float32Arrays) {
+    merged.set(arr, offset);
+    offset += arr.length;
+  }
+
+  const targetRate = 16000;
+  const ratio = inputSampleRate / targetRate;
+  const outputLength = Math.max(1, Math.floor(merged.length / ratio));
+  const buffer = new ArrayBuffer(44 + outputLength * 2);
+  const view = new DataView(buffer);
+
+  const writeString = (pos, str) => {
+    for (let i = 0; i < str.length; i += 1) {
+      view.setUint8(pos + i, str.charCodeAt(i));
+    }
+  };
+
+  writeString(0, 'RIFF');
+  view.setUint32(4, 36 + outputLength * 2, true);
+  writeString(8, 'WAVE');
+  writeString(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, 1, true); // Mono
+  view.setUint32(24, targetRate, true);
+  view.setUint32(28, targetRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeString(36, 'data');
+  view.setUint32(40, outputLength * 2, true);
+
+  let byteOffset = 44;
+  for (let i = 0; i < outputLength; i += 1) {
+    const sampleIdx = Math.min(merged.length - 1, Math.floor(i * ratio));
+    const clamped = Math.max(-1, Math.min(1, merged[sampleIdx]));
+    view.setInt16(byteOffset, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
+    byteOffset += 2;
+  }
+
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+};
+
+/**
+ * Continuously listens to the local microphone using Web Audio PCM + VAD,
+ * emitting clean 16kHz WAV chunks without MediaRecorder restarts or stalls.
  */
 export const useAudioCapture = ({
   localStream,
@@ -12,10 +67,14 @@ export const useAudioCapture = ({
   meetingId,
 }) => {
   const activeRef = useRef(false);
+  const [isListening, setIsListening] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
 
   useEffect(() => {
     if (!localStream || !audioEnabled || !translationEnabled || !socket || !meetingId) {
       activeRef.current = false;
+      setIsListening(false);
+      setIsSpeaking(false);
       return;
     }
 
@@ -23,142 +82,129 @@ export const useAudioCapture = ({
     if (!audioTracks.length) return;
 
     activeRef.current = true;
+    setIsListening(true);
+
     const audioOnlyStream = new MediaStream([audioTracks[0]]);
-
     let audioCtx = null;
-    let analyser = null;
     let source = null;
-    let mediaRecorder = null;
-    let rafId = null;
-    let chunks = [];
+    let processor = null;
+    let silentGain = null;
+    let resumeTimer = null;
+
+    const SILENCE_THRESHOLD = 0.006;
+    const SILENCE_DURATION_MS = 650;
+    const MAX_CHUNK_MS = 4000;
+    const MIN_CHUNK_MS = 450;
+
+    let preRoll = [];
+    let pcmChunks = [];
     let speechDetected = false;
-    let silenceStart = null;
-    let segmentStart = Date.now();
+    let speechStart = 0;
+    let silenceStart = 0;
 
-    const SILENCE_THRESHOLD = 0.015;
-    const SILENCE_DURATION_MS = 750;
-    const MAX_CHUNK_MS = 4500;
-    const MIN_CHUNK_MS = 900;
-
-    const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-      ? 'audio/webm;codecs=opus'
-      : 'audio/webm';
-
-    const startNewRecorder = () => {
-      if (!activeRef.current) return;
-      chunks = [];
-      speechDetected = false;
-      silenceStart = null;
-      segmentStart = Date.now();
-
-      try {
-        mediaRecorder = new MediaRecorder(audioOnlyStream, { mimeType });
-      } catch {
-        mediaRecorder = new MediaRecorder(audioOnlyStream);
+    const flushSpeech = (sampleRate) => {
+      if (!speechDetected || pcmChunks.length === 0) {
+        pcmChunks = [];
+        speechDetected = false;
+        return;
       }
 
-      mediaRecorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) {
-          chunks.push(e.data);
-        }
-      };
+      const durationMs = Date.now() - speechStart;
+      const toSend = pcmChunks;
+      pcmChunks = [];
+      speechDetected = false;
+      silenceStart = 0;
 
-      mediaRecorder.onstop = async () => {
-        if (!speechDetected || chunks.length === 0) {
-          if (activeRef.current) startNewRecorder();
-          return;
-        }
+      if (durationMs < MIN_CHUNK_MS) return;
 
-        const blob = new Blob(chunks, { type: mimeType });
-        if (blob.size >= 1200) {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            const base64 = String(reader.result || '').split(',')[1];
-            if (base64 && activeRef.current) {
-              socket.emit('audio-chunk', {
-                meetingId,
-                audioBase64: base64,
-                mimeType,
-                chunkId: `${socket.id}-${Date.now()}`,
-              });
-            }
-          };
-          reader.readAsDataURL(blob);
-        }
-
-        if (activeRef.current) {
-          startNewRecorder();
-        }
-      };
-
-      mediaRecorder.start(250);
+      const audioBase64 = encodeWavBase64(toSend, sampleRate);
+      if (audioBase64 && activeRef.current) {
+        socket.emit('audio-chunk', {
+          meetingId,
+          audioBase64,
+          mimeType: 'audio/wav',
+          chunkId: `${socket.id}-${Date.now()}`,
+        });
+      }
     };
 
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+
       source = audioCtx.createMediaStreamSource(audioOnlyStream);
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 512;
-      source.connect(analyser);
+      processor = audioCtx.createScriptProcessor(4096, 1, 1);
+      silentGain = audioCtx.createGain();
+      silentGain.gain.value = 0;
 
-      const dataArray = new Float32Array(analyser.fftSize);
-      startNewRecorder();
-
-      const monitorVolume = () => {
+      processor.onaudioprocess = (event) => {
         if (!activeRef.current) return;
-        analyser.getFloatTimeDomainData(dataArray);
+        const input = event.inputBuffer.getChannelData(0);
+        const copy = new Float32Array(input);
+
         let sumSquares = 0;
-        for (let i = 0; i < dataArray.length; i += 1) {
-          sumSquares += dataArray[i] * dataArray[i];
+        for (let i = 0; i < copy.length; i += 1) {
+          sumSquares += copy[i] * copy[i];
         }
-        const rms = Math.sqrt(sumSquares / dataArray.length);
+        const rms = Math.sqrt(sumSquares / copy.length);
         const now = Date.now();
-        const elapsed = now - segmentStart;
 
         if (rms > SILENCE_THRESHOLD) {
-          speechDetected = true;
-          silenceStart = null;
-        } else if (speechDetected) {
-          if (!silenceStart) silenceStart = now;
-          const silenceElapsed = now - silenceStart;
-          if (
-            (silenceElapsed >= SILENCE_DURATION_MS && elapsed >= MIN_CHUNK_MS) ||
-            elapsed >= MAX_CHUNK_MS
-          ) {
-            if (mediaRecorder && mediaRecorder.state === 'recording') {
-              mediaRecorder.stop();
-              return;
-            }
+          if (!speechDetected) {
+            speechDetected = true;
+            speechStart = now;
+            pcmChunks = [...preRoll];
           }
-        } else if (elapsed >= MAX_CHUNK_MS) {
-          // Recycle silent buffer without emitting
-          if (mediaRecorder && mediaRecorder.state === 'recording') {
-            mediaRecorder.stop();
-            return;
+          silenceStart = 0;
+          pcmChunks.push(copy);
+          setIsSpeaking(true);
+
+          if (now - speechStart >= MAX_CHUNK_MS) {
+            flushSpeech(audioCtx.sampleRate);
+          }
+        } else {
+          setIsSpeaking(false);
+          if (speechDetected) {
+            pcmChunks.push(copy);
+            if (!silenceStart) silenceStart = now;
+            if (now - silenceStart >= SILENCE_DURATION_MS) {
+              flushSpeech(audioCtx.sampleRate);
+            }
+          } else {
+            // Keep a short 3-frame pre-roll so initial syllables are not clipped
+            preRoll.push(copy);
+            if (preRoll.length > 3) preRoll.shift();
           }
         }
-
-        rafId = requestAnimationFrame(monitorVolume);
       };
 
-      rafId = requestAnimationFrame(monitorVolume);
+      source.connect(processor);
+      processor.connect(silentGain);
+      silentGain.connect(audioCtx.destination);
+
+      resumeTimer = setInterval(() => {
+        if (audioCtx?.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }, 1500);
     } catch {
-      // Fallback if AudioContext fails
+      setIsListening(false);
     }
 
     return () => {
       activeRef.current = false;
-      if (rafId) cancelAnimationFrame(rafId);
-      if (mediaRecorder && mediaRecorder.state === 'recording') {
-        try {
-          mediaRecorder.stop();
-        } catch {
-          // ignore
-        }
-      }
+      setIsListening(false);
+      setIsSpeaking(false);
+      if (resumeTimer) clearInterval(resumeTimer);
+      processor?.disconnect();
+      silentGain?.disconnect();
       source?.disconnect();
       audioCtx?.close().catch(() => {});
     };
   }, [localStream, audioEnabled, translationEnabled, socket, meetingId]);
+
+  return { isListening, isSpeaking };
 };

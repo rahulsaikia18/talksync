@@ -24,6 +24,7 @@ export default function MeetingRoom() {
   const containerRef = useRef(null);
   const localVideoRef = useRef(null);
   const remoteVideoRef = useRef(null);
+  const pendingJoinPayloadRef = useRef(null);
 
   const [inLobby, setInLobby] = useState(true);
   const [joining, setJoining] = useState(false);
@@ -78,7 +79,7 @@ export default function MeetingRoom() {
 
   const { enqueueAudio, clearQueue } = useTranslationAudioQueue({ aiAudioMuted });
 
-  useAudioCapture({
+  const { isListening, isSpeaking } = useAudioCapture({
     localStream,
     audioEnabled,
     translationEnabled: !inLobby,
@@ -193,6 +194,11 @@ export default function MeetingRoom() {
     socket.on('translation-status', onTranslationStatus);
     socket.on('translation-error', onTranslationError);
 
+    if (pendingJoinPayloadRef.current) {
+      socket.emit('join-room', pendingJoinPayloadRef.current);
+      pendingJoinPayloadRef.current = null;
+    }
+
     return () => {
       socket.off('room-state', onRoomState);
       socket.off('user-joined', onUserJoined);
@@ -248,9 +254,8 @@ export default function MeetingRoom() {
       setSpeakingLanguage(lobbyConfig.speakingLanguage);
       setListeningLanguage(lobbyConfig.listeningLanguage);
       if (lobbyConfig.voice) setVoice(lobbyConfig.voice);
-      setInLobby(false);
 
-      socket.emit('join-room', {
+      pendingJoinPayloadRef.current = {
         meetingId,
         displayName: lobbyConfig.displayName,
         speakingLanguage: lobbyConfig.speakingLanguage,
@@ -260,7 +265,9 @@ export default function MeetingRoom() {
         enableVoiceTranslation,
         voice: lobbyConfig.voice || voice,
         voiceSpeed,
-      });
+      };
+
+      setInLobby(false);
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -364,15 +371,34 @@ export default function MeetingRoom() {
         </div>
 
         <div className="flex items-center gap-3 text-xs">
-          {translationStatus !== 'idle' && (
+          {translationStatus !== 'idle' ? (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-950 border border-blue-800 text-blue-300">
               <Loader2 className="h-3 w-3 animate-spin" />
               {translationStatus === 'transcribing'
-                ? 'Listening...'
+                ? 'Transcribing...'
                 : translationStatus === 'translating'
                   ? 'Translating...'
-                  : 'Generating AI Voice...'}
+                  : translationStatus === 'synthesizing'
+                    ? 'Generating AI Voice...'
+                    : 'Listening...'}
             </span>
+          ) : (
+            isListening && (
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${
+                  isSpeaking
+                    ? 'bg-emerald-950/70 border-emerald-700 text-emerald-300'
+                    : 'bg-slate-900 border-slate-700 text-slate-300'
+                }`}
+              >
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    isSpeaking ? 'bg-emerald-400 animate-ping' : 'bg-emerald-500'
+                  }`}
+                />
+                {isSpeaking ? 'Voice Detected' : 'Listening'}
+              </span>
+            )
           )}
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-300">
             <Globe className="h-3.5 w-3.5 text-blue-400" />

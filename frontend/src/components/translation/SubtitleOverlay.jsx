@@ -1,4 +1,4 @@
-import { formatTime } from '../../utils/formatters';
+import { useEffect, useState } from 'react';
 
 export default function SubtitleOverlay({
   subtitles = [],
@@ -6,33 +6,43 @@ export default function SubtitleOverlay({
   showOriginal = true,
   visible = true,
 }) {
-  if (!visible || (!showTranslated && !showOriginal) || subtitles.length === 0) {
+  const latest = subtitles.length > 0 ? subtitles[subtitles.length - 1] : null;
+  const [activeSubtitle, setActiveSubtitle] = useState(null);
+
+  useEffect(() => {
+    if (!latest) return;
+    setActiveSubtitle(latest);
+
+    const timer = setTimeout(() => {
+      setActiveSubtitle(null);
+    }, 5000);
+
+    return () => clearTimeout(timer);
+  }, [latest]);
+
+  if (!visible || (!showTranslated && !showOriginal) || !activeSubtitle) {
     return null;
   }
 
-  const latest = subtitles.slice(-2);
+  const displayText =
+    (showTranslated && activeSubtitle.translatedText) ||
+    (showOriginal && activeSubtitle.originalText) ||
+    '';
+
+  if (!displayText) return null;
 
   return (
-    <div className="pointer-events-none absolute bottom-24 left-1/2 -translate-x-1/2 w-full max-w-2xl px-4 z-20 space-y-2">
-      {latest.map((item) => (
-        <div
-          key={item.id}
-          className="rounded-xl bg-slate-950/80 backdrop-blur-md border border-slate-700/70 px-4 py-2.5 text-white shadow-lg"
-        >
-          <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
-            <span className="font-semibold text-blue-400">{item.speakerName}</span>
-            <span>{formatTime(item.timestamp)}</span>
-          </div>
-          {showOriginal && item.originalText && (
-            <p className="text-xs text-slate-300 leading-snug">{item.originalText}</p>
-          )}
-          {showTranslated && item.translatedText && (
-            <p className="text-sm font-medium text-white mt-1 leading-snug">
-              {item.translatedText}
-            </p>
-          )}
-        </div>
-      ))}
+    <div className="pointer-events-none absolute bottom-20 left-1/2 -translate-x-1/2 w-full max-w-3xl px-6 z-20 text-center">
+      {showOriginal && activeSubtitle.originalText && showTranslated && activeSubtitle.translatedText && (
+        <p className="text-xs sm:text-sm font-medium text-slate-200 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] mb-1">
+          {activeSubtitle.speakerName}: {activeSubtitle.originalText}
+        </p>
+      )}
+      <p className="text-base sm:text-xl font-semibold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.98)] leading-snug">
+        {!(showOriginal && activeSubtitle.originalText && showTranslated && activeSubtitle.translatedText)
+          ? `${activeSubtitle.speakerName}: ${displayText}`
+          : activeSubtitle.translatedText}
+      </p>
     </div>
   );
 }

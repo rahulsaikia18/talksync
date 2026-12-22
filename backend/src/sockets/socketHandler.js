@@ -262,8 +262,13 @@ export const setupSocketHandlers = (io) => {
           return;
         }
 
-        // Deduplicate identical consecutive transcriptions
-        if (speaker.lastSegmentText === originalText) {
+        // Deduplicate identical consecutive transcriptions within 3 seconds
+        const nowMs = Date.now();
+        if (
+          speaker.lastSegmentText === originalText &&
+          speaker.lastSegmentAt &&
+          nowMs - speaker.lastSegmentAt < 3000
+        ) {
           io.to(meetingId).emit('translation-status', {
             socketId: socket.id,
             status: 'idle',
@@ -271,6 +276,11 @@ export const setupSocketHandlers = (io) => {
           return;
         }
         speaker.lastSegmentText = originalText;
+        speaker.lastSegmentAt = nowMs;
+
+        console.log(
+          `[Translation] ${speaker.displayName} (${speaker.speakingLanguage}): "${originalText}" -> ${receivers.length} receiver(s)`
+        );
 
         const timestamp = new Date().toISOString();
 
@@ -337,9 +347,13 @@ export const setupSocketHandlers = (io) => {
             const ttsResult = await synthesizeSpeech({
               text: translatedText,
               targetLanguage: targetLang,
-              voice: receiver.voice || 'alloy',
+              voice: receiver.voice || 'female',
               speed: receiver.voiceSpeed || 1.0,
             });
+
+            console.log(
+              `[TTS] -> ${receiver.displayName} (${targetLang}, voice=${receiver.voice}): "${translatedText}" | audio=${ttsResult.audioBase64 ? 'elevenlabs/api' : 'browser-fallback'}`
+            );
 
             io.to(receiver.socketId).emit('translated-audio-ready', {
               id: segmentPayload.id,

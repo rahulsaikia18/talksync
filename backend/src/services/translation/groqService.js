@@ -4,6 +4,18 @@ import { getLanguageByCode } from '../../utils/languages.js';
 import { ApiError } from '../../utils/ApiError.js';
 
 let groqClient = null;
+let cachedChatModel = null;
+
+const PREFERRED_CHAT_MODELS = [
+  'llama-3.3-70b-versatile',
+  'llama-3.1-8b-instant',
+  'openai/gpt-oss-20b',
+  'openai/gpt-oss-120b',
+  'qwen/qwen3.8-27b',
+  'qwen/qwen3-32b',
+];
+
+const EXCLUDED_MODEL_PATTERNS = /whisper|guard|safeguard|orpheus|tts|embed/i;
 
 const getGroqClient = () => {
   if (!env.groqApiKey) {
@@ -16,6 +28,35 @@ const getGroqClient = () => {
     groqClient = new Groq({ apiKey: env.groqApiKey });
   }
   return groqClient;
+};
+
+const resolveChatModel = async (groq, forceRefresh = false) => {
+  if (process.env.GROQ_TRANSLATION_MODEL) {
+    return process.env.GROQ_TRANSLATION_MODEL.trim();
+  }
+  if (cachedChatModel && !forceRefresh) {
+    return cachedChatModel;
+  }
+
+  const modelsRes = await groq.models.list();
+  const availableIds = (modelsRes?.data || []).map((m) => m.id);
+
+  for (const preferred of PREFERRED_CHAT_MODELS) {
+    if (availableIds.includes(preferred)) {
+      cachedChatModel = preferred;
+      console.log(`[Groq] Selected translation model: ${cachedChatModel}`);
+      return cachedChatModel;
+    }
+  }
+
+  const fallback = availableIds.find((id) => !EXCLUDED_MODEL_PATTERNS.test(id));
+  if (!fallback) {
+    throw new ApiError(503, 'No compatible chat translation model found on your Groq account.');
+  }
+
+  cachedChatModel = fallback;
+  console.log(`[Groq] Selected fallback translation model: ${cachedChatModel}`);
+  return cachedChatModel;
 };
 
 const SILENCE_HALLUCINATIONS = new Set([
@@ -81,9 +122,10 @@ export const translateText = async ({
   const groq = getGroqClient();
   const sourceLangObj = getLanguageByCode(sourceLanguage);
   const targetLangObj = getLanguageByCode(targetLanguage);
+  const model = await resolveChatModel(groq);
 
   const completion = await groq.chat.completions.create({
-    model: 'llama-3.1-8b-instant',
+    model,
     temperature: 0.2,
     max_tokens: 512,
     messages: [
